@@ -3,7 +3,7 @@
 #include <vector>
 
 /**
- * --- Day 1: Dusty Shed ---
+ --- Day 1: Dusty Shed ---
  "So, you know how we've been having such bad weather?" The Elf's hat is almost
  blown off her head as she leads you further into the outskirts of the North
  Pole complex. "The planes haven't been able to fly for a while, which means
@@ -217,11 +217,15 @@ int main() {
       821, 135, 713,
   };
 
-  unsigned int result = 0;
   std::unordered_map<unsigned int, unsigned int> countings;
 
   unsigned int highestIds[3][2] = {
       {input.at(0), 0}, {input.at(1), 0}, {input.at(2), 0}};
+  unsigned int highestResult = 0;
+
+  unsigned int lowestIds[3][2] = {
+      {input.at(0), 99999}, {input.at(1), 99999}, {input.at(2), 99999}};
+  unsigned int lowestResult = 0;
 
   for (size_t i = 0; i < input.size(); i++) {
     unsigned int currentId = input.at(i);
@@ -239,8 +243,52 @@ int main() {
     }
   }
 
-  result = highestIds[0][0] * highestIds[1][0] * highestIds[2][0];
+  // The trick part of the second part of the day 1 challenge is that the
+  // countings have to be checked afterwards, or maybe we could've have updated
+  // the countings every time we counted the same value again.
+  for (auto &counting : countings) {
+    if (lowestIds[0][1] > counting.second) {
+      lowestIds[0][0] = counting.first;
+      lowestIds[0][1] = counting.second;
+    } else if (lowestIds[1][1] > counting.second) {
+      lowestIds[1][0] = counting.first;
+      lowestIds[1][1] = counting.second;
+    } else if (lowestIds[2][1] > counting.second) {
+      lowestIds[2][0] = counting.first;
+      lowestIds[2][1] = counting.second;
+    }
+  }
 
-  std::cout << "RESULT: " << result << std::endl;
+  highestResult = highestIds[0][0] * highestIds[1][0] * highestIds[2][0];
+  std::cout << "HIGHEST RESULT: " << highestResult << std::endl;
+
+  // 631 * 279 * 926
+  std::cout << " LOWEST IDS:" << std::endl;
+  std::cout << lowestIds[0][0] << "*" << lowestIds[1][0] << "*"
+            << lowestIds[2][0] << std::endl;
+  lowestResult = lowestIds[0][0] * lowestIds[1][0] * lowestIds[2][0];
+
+  /*
+   --- Part Two ---
+   That worked perfectly! The Elves quickly locate all the contraptions,
+   apparatuses, and gizmos they need.
+
+   While they're loaded onto the train, you go to help the Elves looking for the
+   remaining three types of things they need: thingamabobs, thingamajigs, and
+   screws. One of the Elves vaguely recalls her grandfather complaining about
+   how he had to walk all the way across the shed every time he needed a
+   thingamajig, thingamabob, or a screw, since there were always so few
+   containers of each.
+
+   This time, you'll need to identify the three least common IDs in the list. In
+   the example list above, the three least common IDs are 45, 78, and 55; these
+   multiply together to produce 193050.
+
+   Analyze your list of IDs again. What do you get if you multiply together the
+   three IDs which appear least often?
+   */
+
+  std::cout << "LOWEST RESULT: " << lowestResult << std::endl;
+
   return 0;
 }
