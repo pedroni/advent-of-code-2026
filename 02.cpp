@@ -155,30 +155,24 @@ struct Possible {
 
 void printVector(const std::vector<size_t> &items) {
   for (size_t i = 0; i < items.size(); i++) {
-      std::cout << items.at(i) << ", ";
-      std::cout << std::endl;
+    std::cout << items.at(i) << ", ";
+    std::cout << std::endl;
   }
 }
 bool vectorIntContains(const std::vector<size_t> &items, size_t item) {
 
-    std::cout << "checking for: " << item <<std::endl;
+  std::cout << "visited contains: " << item;
   for (size_t i = 0; i < items.size(); i++) {
     if (items[i] == item) {
+      std::cout << ", yes" << std::endl;
       return true;
     }
   }
+  std::cout << ", no" << std::endl;
   return false;
 }
 
 int getMaxDistance(const std::string &input) {
-  std::string sortedInput = input;
-
-  // sort so that r is always at the beginning
-  std::sort(sortedInput.begin(), sortedInput.end(), [](char a, char b) {
-    return letterToNum.at(b) > letterToNum.at(a);
-  });
-
-  std::cout << "SORTED: " << sortedInput << std::endl;
 
   std::string distancedInput;
 
@@ -188,13 +182,17 @@ int getMaxDistance(const std::string &input) {
   possible.distance = 0;
   std::vector<size_t> visited;
 
-  for (size_t i = 0; i < sortedInput.size(); i++) {
+  int remainingCount = input.size();
+  int iterated = 0;
+
+  for (size_t i = 0; i < input.size(); i++) {
     if (vectorIntContains(visited, i)) {
-      std::cout << "im skipping: " << i << std::endl;
       continue;
     }
 
-    char current = sortedInput.at(i);
+    iterated++;
+
+    char current = input.at(i);
     int distance = getDistance(prev, current);
 
     if (distance > possible.distance) {
@@ -203,17 +201,23 @@ int getMaxDistance(const std::string &input) {
       possible.letter = current;
     }
 
-    // if we're at the last element
-    if (sortedInput.size() - 1 == i) {
-        std::cout << "we got the last element" <<std::endl;
-      // it means that our possible is actually an actual max distance
+    // if we're at the last non visited element
+    if (iterated == remainingCount - 1) {
+      iterated = -1;
+      std::cout << "we got the last element" << std::endl;
+
+      // it means that our possible is actually an actual max distance, because
+      // there's nothing else to check
       visited.push_back(possible.index);
       distancedInput += possible.letter;
+      possible.distance = 0;
+
       prev = possible.letter;
 
-      // if we have not visited everything we keep going from the beginning
-      if (visited.size() != sortedInput.size()) {
+      remainingCount = input.size() - visited.size();
 
+      // if we have not visited everything we keep going from the beginning
+      if (visited.size() != input.size()) {
         i = -1;
       }
     }
@@ -249,7 +253,7 @@ int main() {
 
   std::cout << "=====================" << std::endl;
   std::cout << "PART 2:" << std::endl;
-  int maxDistance = getMaxDistance(input);
+  int maxDistance = getMaxDistance(finalInput);
   std::cout << "rearranged: " << maxDistance << std::endl;
 
   return 0;
